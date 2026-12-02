@@ -100,16 +100,10 @@ textarea{min-height:90px;font-family:ui-monospace,Menlo,monospace;font-size:13px
 .li b.gider{color:var(--exp)} .li b.gelir{color:var(--inc)}
 .dayh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:6px}
 .dayh small{color:var(--muted);font-variant-numeric:tabular-nums}
-.dayband{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;width:100%;border:0;font:inherit;color:inherit;text-align:left;cursor:pointer;background:var(--accent-soft);border-radius:12px;padding:10px 12px;margin-top:8px}
-.dayband .dl{display:flex;align-items:center;gap:6px}
-.dayband .chev{width:18px;height:18px;flex:none;stroke:var(--accent);fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
-.dayband[aria-expanded="true"] .chev{transform:rotate(90deg)}
-.dayband .cnt{font-size:.74rem;font-weight:600;color:var(--muted);margin-left:2px}
-.dayband[aria-expanded="true"] .cnt{display:none}
-.daylist{padding-inline:2px}
+.dayband{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--accent-soft);border-radius:12px;padding:10px 12px;margin-top:16px}
 #histList>.dayband:first-child{margin-top:0}
 .dayband .dl{font-size:1.08rem;font-weight:800;color:var(--accent);letter-spacing:-.01em}
-.dayband .dl .gn{font-weight:600;font-size:.9rem;opacity:.8;margin-left:4px}
+.dayband .dl span{font-weight:600;font-size:.9rem;opacity:.8;margin-left:4px}
 .dayband .dt{display:flex;gap:10px;font-variant-numeric:tabular-nums;font-weight:800;font-size:1.02rem}
 .dayband .dt .g{color:var(--exp)} .dayband .dt .i{color:var(--inc)}
 .empty{color:var(--muted);font-size:.92rem;line-height:1.5}
@@ -424,8 +418,6 @@ function renderToday(){
 /* ---------- Geçmiş ---------- */
 document.querySelectorAll('[data-m]').forEach(b=>b.addEventListener('click',()=>{M.setMonth(M.getMonth()+Number(b.dataset.m));renderHistory();renderSummary()}));
 $('histSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){histFilter=b.dataset.f;renderHistory()}});
-const dayOpen={};
-$('histList').addEventListener('click',e=>{const b=e.target.closest('.dayband');if(!b)return;const open=b.getAttribute('aria-expanded')!=='true';dayOpen[b.dataset.day]=open;b.setAttribute('aria-expanded',open);b.nextElementSibling.hidden=!open});
 function renderHistory(){
   document.querySelectorAll('.mLabel').forEach(el=>el.textContent=AYLAR[M.getMonth()]+' '+M.getFullYear());
   $('histSeg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===histFilter));
@@ -438,8 +430,7 @@ function renderHistory(){
     const i=days[d].filter(x=>x.type==='gelir').reduce((a,x)=>a+x.amt,0);
     const [y,mo,dd]=d.split('-').map(Number),gn=GUNLER[new Date(y,mo-1,dd).getDay()];
     const tot=(g?`<span class="g">−${money(g)}</span>`:'')+(i?`<span class="i">+${money(i)}</span>`:'');
-    const open=d in dayOpen?dayOpen[d]:d===today();
-    return `<button type="button" class="dayband" data-day="${d}" aria-expanded="${open}"><span class="dl"><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>${dd} ${AYLAR[mo-1]}<span class="gn">${gn}</span><span class="cnt">${days[d].length} kayıt</span></span><span class="dt">${tot}</span></button><div class="list daylist"${open?'':' hidden'}>${days[d].map(x=>entryRow(x)).join('')}</div>`;
+    return `<div class="dayband"><div class="dl">${dd} ${AYLAR[mo-1]}<span>${gn}</span></div><div class="dt">${tot}</div></div><div class="list">${days[d].map(x=>entryRow(x)).join('')}</div>`;
   }).join('');
 }
 
